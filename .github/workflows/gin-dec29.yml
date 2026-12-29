@@ -1,0 +1,26 @@
+name: Check Reset Content
+on:
+  push:
+    branches: [check/reset-content-linux]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 900d26ead63ed0f62d118cf9845797b5faa028eb
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version: '1.27'
+      - run: go test ./...
+      - run: go test -tags nomsgpack ./...
+      - run: go test -tags go_json ./...
+      - run: go test -ldflags="-checklinkname=0" -tags sonic ./...
+      - run: go test -race ./...
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: v2.15
